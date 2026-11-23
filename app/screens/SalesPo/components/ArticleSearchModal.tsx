@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Modal, View, Text, TextInput, TouchableOpacity, FlatList,
-  ActivityIndicator, StyleSheet,
+  ActivityIndicator, StyleSheet, Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDebouncedValue } from '../../Piutang/hooks/useDebouncedValue';
@@ -38,13 +38,24 @@ export default function ArticleSearchModal({ visible, onClose, onPick, productCl
       setQuery('');
       setResults([]);
       setStockMap({});
+      setLoading(false);
     }
   }, [visible]);
 
   useEffect(() => {
     const q = debouncedQuery.trim();
-    if (q.length < 3 && q.length !== 0) return;
 
+    // Kolom pencarian kosong -> jangan tampilkan artikel apa pun,
+    // user harus mengetik dulu. (Cleanup effect sebelumnya otomatis
+    // membatalkan request yang masih berjalan.)
+    if (q.length === 0) {
+      setResults([]);
+      setStockMap({});
+      setLoading(false);
+      return;
+    }
+
+    // Tidak ada minimal karakter: 1 huruf pun langsung memunculkan saran.
     let cancelled = false;
     setLoading(true);
 
@@ -52,6 +63,7 @@ export default function ArticleSearchModal({ visible, onClose, onPick, productCl
       if (cancelled) return;
       const products = (res.success && (res as any).products) || [];
       setResults(products);
+      setStockMap({});
       setLoading(false);
 
       if (products.length === 0) return;
@@ -92,9 +104,21 @@ export default function ArticleSearchModal({ visible, onClose, onPick, productCl
     onClose();
   };
 
+  const hasQuery = debouncedQuery.trim().length > 0;
+
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="fade"
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
       <View style={styles.backdrop}>
+        {/* Area gelap di belakang sheet: sentuh untuk menutup */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+
         <View style={styles.sheet}>
           <View style={styles.header}>
             <View style={styles.headerLeft}>
@@ -117,7 +141,7 @@ export default function ArticleSearchModal({ visible, onClose, onPick, productCl
               autoFocus
             />
           </View>
-          <Text style={styles.hintText}>Minimal 3 karakter untuk mencari</Text>
+          <Text style={styles.hintText}>Saran artikel muncul otomatis saat Anda mengetik</Text>
 
           {loading ? (
             <ActivityIndicator color="#0091ff" style={{ marginVertical: 30 }} />
@@ -126,8 +150,11 @@ export default function ArticleSearchModal({ visible, onClose, onPick, productCl
               data={results}
               keyExtractor={(item) => String(item.id)}
               style={{ maxHeight: 380 }}
+              keyboardShouldPersistTaps="handled"
               ListEmptyComponent={
-                <Text style={styles.emptyText}>Artikel tidak ditemukan.</Text>
+                <Text style={styles.emptyText}>
+                  {hasQuery ? 'Artikel tidak ditemukan.' : 'Ketik nama artikel untuk mulai mencari.'}
+                </Text>
               }
               renderItem={({ item }) => {
                 const availablePcs = stockMap[item.id];
@@ -180,7 +207,13 @@ export default function ArticleSearchModal({ visible, onClose, onPick, productCl
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.6)', justifyContent: 'center', padding: 14 },
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15,23,42,0.6)',
+    justifyContent: 'flex-start',
+    paddingTop: 100,      // atur: makin kecil makin ke atas
+    paddingHorizontal: 12,
+  },
   sheet: { backgroundColor: '#fff', borderRadius: 18, overflow: 'hidden', maxHeight: '85%' },
   header: {
     backgroundColor: '#0091ff', paddingHorizontal: 14, paddingVertical: 12,

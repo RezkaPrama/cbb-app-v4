@@ -68,7 +68,7 @@ export default function SalesOrderFormScreen({ navigation, route }: Props) {
     const poType: POType = route.params?.poType ?? 'REGULER';
     const productClasses = PO_TYPE_PRODUCT_CLASSES[poType];
     const priceEditable = poType === 'GROSIR';
-    const showDiskon2And3 = poType !== 'GROSIR';
+    const showDiskon2And3 = false; // Diskon 2 & 3 di-hidden sementara. Ubah ke `poType !== 'GROSIR'` untuk mengaktifkan lagi
     // PO Grosir cuma boleh jual produk dengan merk ini
     const idmerk = poType === 'GROSIR' ? 'M-032' : undefined;
 
@@ -109,6 +109,8 @@ export default function SalesOrderFormScreen({ navigation, route }: Props) {
     const [diskon1, setDiskon1] = useState(0);
     const [diskon2, setDiskon2] = useState(0);
     const [diskon3, setDiskon3] = useState(0);
+    // Program Diskon (Rp) - hanya informasi, TIDAK ikut dihitung ke netto
+    const [programDiskon, setProgramDiskon] = useState(0);
 
     // PO Grosir tidak punya Diskon 2 & 3 sama sekali — pastikan nilainya selalu 0
     // walau ada state lama/tersisa, supaya tidak diam-diam ikut mempengaruhi total.
@@ -475,6 +477,8 @@ export default function SalesOrderFormScreen({ navigation, route }: Props) {
                                 diskon3Rp={totals.diskon3Rp}
                                 showDiskon2={showDiskon2And3}
                                 showDiskon3={showDiskon2And3}
+                                programDiskon={programDiskon}
+                                onChangeProgramDiskon={setProgramDiskon}
                                 netto={totals.netto}
                             />
                         </View>

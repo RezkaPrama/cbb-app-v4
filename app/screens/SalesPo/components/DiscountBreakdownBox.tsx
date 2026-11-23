@@ -16,6 +16,8 @@ interface Props {
   diskon3Rp: number;
   netto: number;
   showDiskon2?: boolean; // default true — di-set false khusus PO Grosir (dihilangkan total, bukan cuma disabled)
+  programDiskon?: number; // nominal program diskon (Rp), hanya informasi, TIDAK ikut menghitung netto
+  onChangeProgramDiskon?: (v: number) => void;
   showDiskon3?: boolean; // default true — di-set false khusus PO Grosir
 }
 
@@ -23,7 +25,8 @@ export default function DiscountBreakdownBox({
   hpp, bruto, diskon1, diskon2, diskon3,
   onChangeDiskon1, onChangeDiskon2, onChangeDiskon3,
   diskon1Rp, diskon2Rp, diskon3Rp, netto,
-  showDiskon2 = true, showDiskon3 = true,
+  showDiskon2 = false, showDiskon3 = false, // Diskon 2 & 3 di-hidden sementara; set true untuk menampilkan lagi
+  programDiskon = 0, onChangeProgramDiskon,
 }: Props) {
   return (
     <View style={{ gap: 10 }}>
@@ -57,6 +60,18 @@ export default function DiscountBreakdownBox({
           <Text style={styles.nettoValue}>{formatRupiah(netto)}</Text>
         </View>
       </View>
+
+      {onChangeProgramDiskon && (
+        <View>
+          <Text style={styles.inputLabel}>Program Diskon (Rp) - tidak mempengaruhi Netto</Text>
+          <TextInput
+            style={styles.discInput}
+            keyboardType="numeric"
+            value={String(programDiskon)}
+            onChangeText={(v) => onChangeProgramDiskon(parseFloat(v.replace(/[^0-9.]/g, '')) || 0)}
+          />
+        </View>
+      )}
 
       <View style={styles.discInputRow}>
         <View style={{ flex: 1 }}>
