@@ -66,10 +66,10 @@ function CartRow({ item, onUpdateQty, onRemove, flash, priceEditable, onUpdatePr
   const opacityAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.92)).current;
   const highlightAnim = useRef(new Animated.Value(0)).current;
-  const [priceInput, setPriceInput] = useState(String(item.price_pack));
+  const [priceInput, setPriceInput] = useState(item.price_pack ? String(item.price_pack) : '');
 
   useEffect(() => {
-    setPriceInput(String(item.price_pack));
+    setPriceInput(item.price_pack ? String(item.price_pack) : '');
   }, [item.price_pack]);
 
   // Animasi masuk (native driver) — lapis luar
@@ -102,7 +102,7 @@ function CartRow({ item, onUpdateQty, onRemove, flash, priceEditable, onUpdatePr
 
   const commitPrice = () => {
     const parsed = parseInt(priceInput.replace(/\D/g, ''), 10) || 0;
-    setPriceInput(String(parsed));
+    setPriceInput(parsed ? String(parsed) : '');
     onUpdatePrice?.(item.id_product, parsed);
   };
 
@@ -135,6 +135,8 @@ function CartRow({ item, onUpdateQty, onRemove, flash, priceEditable, onUpdatePr
                 style={styles.priceInput}
                 keyboardType="numeric"
                 value={priceInput}
+                placeholder="Isi harga"
+                placeholderTextColor="#94a3b8"
                 onChangeText={setPriceInput}
                 onEndEditing={commitPrice}
                 onBlur={commitPrice}

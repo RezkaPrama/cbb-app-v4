@@ -24,9 +24,11 @@ interface Props {
   onClose: () => void;
   onPick: (article: PickedArticle) => void;
   productClasses?: string[]; // ['Reguler'] | ['Deadstock'] | ['Reguler','Deadstock']
+  idJenisBarang?: string | null; // khusus PO Reguler: filter artikel sesuai Jenis Barang (Isock / Handsock / Kaos Kaki)
+  namePrefixes?: string[]; // khusus PO Grosir: hanya artikel dengan awalan nama ini (IS, IMJ)
 }
 
-export default function ArticleSearchModal({ visible, onClose, onPick, productClasses = ['Reguler'], idmerk }: Props) {
+export default function ArticleSearchModal({ visible, onClose, onPick, productClasses = ['Reguler'], idmerk, idJenisBarang, namePrefixes }: Props) {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query, 300);
   const [results, setResults] = useState<ArticleSearchResult[]>([]);
@@ -59,7 +61,7 @@ export default function ArticleSearchModal({ visible, onClose, onPick, productCl
     let cancelled = false;
     setLoading(true);
 
-    apiService.searchArticles(q, productClasses, idmerk).then(async (res) => {
+    apiService.searchArticles(q, productClasses, idmerk, idJenisBarang ?? undefined, namePrefixes).then(async (res) => {
       if (cancelled) return;
       const products = (res.success && (res as any).products) || [];
       setResults(products);
@@ -82,7 +84,7 @@ export default function ArticleSearchModal({ visible, onClose, onPick, productCl
     });
 
     return () => { cancelled = true; };
-  }, [debouncedQuery]);
+  }, [debouncedQuery, idJenisBarang, namePrefixes?.join(',')]);
 
   const handlePick = (item: ArticleSearchResult) => {
     const availablePcs = stockMap[item.id] ?? 0;

@@ -71,6 +71,8 @@ export default function SalesOrderFormScreen({ navigation, route }: Props) {
     const showDiskon2And3 = false; // Diskon 2 & 3 di-hidden sementara. Ubah ke `poType !== 'GROSIR'` untuk mengaktifkan lagi
     // PO Grosir cuma boleh jual produk dengan merk ini
     const idmerk = poType === 'GROSIR' ? 'M-032' : undefined;
+    // PO Grosir cuma boleh menampilkan artikel berawalan IS dan IMJ
+    const namePrefixes = poType === 'GROSIR' ? ['IS', 'IMJ'] : undefined;
 
     // --- Header PO fields ---
     const [jTrans, setJTrans] = useState<string>('PUTUS');
@@ -206,8 +208,9 @@ export default function SalesOrderFormScreen({ navigation, route }: Props) {
                 product_name: article.product_name,
                 quantity: article.quantity,
                 qty: 1,
-                price_pack: article.price_pack,
-                subtotal: article.price_pack,
+                // PO Grosir: harga dikosongkan, sales yang mengisi manual
+                price_pack: priceEditable ? 0 : article.price_pack,
+                subtotal: priceEditable ? 0 : article.price_pack,
                 hpp_pcs: article.hpp_pcs,
                 available_pcs: article.available_pcs,
             }];
@@ -265,6 +268,17 @@ export default function SalesOrderFormScreen({ navigation, route }: Props) {
         if (cartItems.length === 0) {
             Alert.alert('Periksa Kembali', 'Detail artikel barang masih kosong!');
             return;
+        }
+        // PO Grosir: harga ditentukan sales, jadi semua artikel wajib sudah diisi harganya
+        if (priceEditable) {
+            const belumAdaHarga = cartItems.filter((i) => !i.price_pack || i.price_pack <= 0);
+            if (belumAdaHarga.length > 0) {
+                Alert.alert(
+                    'Periksa Kembali',
+                    `Harga per pack belum diisi untuk ${belumAdaHarga.length} artikel:\n${belumAdaHarga.map((i) => i.product_name).join('\n')}`
+                );
+                return;
+            }
         }
 
         setSubmitting(true);
@@ -533,6 +547,8 @@ export default function SalesOrderFormScreen({ navigation, route }: Props) {
                 onPick={handlePickArticle}
                 productClasses={productClasses}
                 idmerk={idmerk}
+                idJenisBarang={poType === 'REGULER' ? idJenisBarang : null}
+                namePrefixes={namePrefixes}
             />
 
             <POSuccessModal

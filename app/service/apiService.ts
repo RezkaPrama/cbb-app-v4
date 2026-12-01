@@ -1306,7 +1306,9 @@ class ApiService {
   async searchArticles(
     query: string,
     productClasses: string[] = ['Reguler'],
-    idmerk?: string
+    idmerk?: string,
+    idJenisBarang?: string,
+    namePrefixes?: string[]
   ): Promise<ApiResponse<{ products: ArticleSearchResult[] }>> {
     const params: Record<string, string> = {
       search: query,
@@ -1315,6 +1317,10 @@ class ApiService {
       product_class: productClasses.join(','),
     };
     if (idmerk) params.idmerk = idmerk;
+    // Filter jenis barang (khusus PO Reguler): backend yang menerjemahkan ke filter artikel
+    if (idJenisBarang) params.id_jenis_barang = idJenisBarang;
+    // Filter awalan nama artikel (khusus PO Grosir: IS, IMJ)
+    if (namePrefixes && namePrefixes.length > 0) params.name_prefix = namePrefixes.join(',');
 
     const queryString = new URLSearchParams(params).toString();
     return await this.makeRequest(`/v1/products/search-for-send?${queryString}`);
